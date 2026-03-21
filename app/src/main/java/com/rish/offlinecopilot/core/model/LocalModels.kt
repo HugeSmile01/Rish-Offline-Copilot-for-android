@@ -1,5 +1,7 @@
 package com.rish.offlinecopilot.core.model
 
+import com.rish.offlinecopilot.core.tools.LocalToolRegistry
+
 interface LocalLanguageModel {
     suspend fun generate(prompt: String, context: List<String>): String
 }
@@ -12,25 +14,31 @@ interface LocalImageGenerator {
     suspend fun generate(prompt: String): String
 }
 
-class StubLanguageModel : LocalLanguageModel {
+class StubLanguageModel(
+    private val toolRegistry: LocalToolRegistry,
+) : LocalLanguageModel {
     override suspend fun generate(prompt: String, context: List<String>): String {
         val contextSummary = if (context.isEmpty()) {
             "No local knowledge pack context was used."
         } else {
             "Used ${context.size} local knowledge snippets."
         }
+        val pluginSummary = toolRegistry.availableTools().joinToString { it.name }
         return buildString {
-            append("Rish offline stub response for: ")
+            append("ToolNeuron-inspired offline response for: ")
             append(prompt.ifBlank { "empty prompt" })
             append(". ")
             append(contextSummary)
+            append(" Available offline plugins: ")
+            append(pluginSummary)
+            append('.')
         }
     }
 }
 
 class StubVisionModel : LocalVisionModel {
     override suspend fun describeImage(imagePath: String, prompt: String): String {
-        return "Offline vision stub analyzed image at $imagePath with prompt '${prompt.ifBlank { "describe this image" }}'."
+        return "Offline VLM stub analyzed image at $imagePath with prompt '${prompt.ifBlank { "describe this image" }}'."
     }
 }
 
