@@ -1,78 +1,47 @@
 # Rish Offline Copilot for Android
 
-Rish is a starter Android project scaffold for a **fully offline, student-friendly AI copilot**. This repository provides an end-to-end Kotlin architecture for text, voice, and image input; local orchestration across on-device models and tools; and multimodal output with safety and privacy guardrails.
+This repository is now adapted as a **ToolNeuron-inspired Android scaffold**: an offline-first Kotlin/Compose shell for private LLM chat, local tool calling, RAG-style knowledge packs, voice I/O, vision analysis, and image generation stubs.
 
-## Goals
+## Why this adaptation
 
-- 100% offline-first execution
-- Modular pipelines for text, voice, image, tools, RAG, and safety
-- Swappable on-device model adapters
-- Minimal Material 3 / Material You UI shell
-- Secure-by-default boundaries for model execution and local data
+The upstream [ToolNeuron](https://github.com/Siddhesh2377/ToolNeuron) project emphasizes a broad offline assistant experience: local chat, plugin/tool execution, knowledge retrieval, multimodal AI, and privacy-first Android workflows. This repo remains a lightweight scaffold, but it now mirrors that product direction more closely.
 
-## Proposed module layout
+## What changed in this scaffold
+
+- Added a **ToolNeuron-style plugin registry** with offline stubs for:
+  - calculator
+  - dictionary
+  - file manager
+  - notepad
+  - date & time
+  - system info
+  - dev utils
+- Expanded intent routing so prompts can map into those plugins.
+- Updated the local language-model stub to advertise available offline plugins.
+- Added more knowledge-pack snippets describing private RAG and plugin-based orchestration.
+- Refreshed Compose UI and welcome copy to present the app as a ToolNeuron-inspired offline copilot shell.
+
+## Architecture snapshot
 
 ```text
-app/
-  src/main/java/com/rish/offlinecopilot/
-    MainActivity.kt
-    RishApplication.kt
-    app/
-      AppContainer.kt
-      ServiceLocator.kt
-    domain/
-      model/
-      usecase/
-    core/
-      orchestrator/
-      routing/
-      safety/
-      security/
-      knowledge/
-      tools/
-      model/
-      media/
-    feature/chat/
-    feature/voice/
-    feature/vision/
-    feature/generation/
-    ui/
+UI (Compose chat shell)
+  -> ChatViewModel
+    -> RishOrchestrator
+      -> InputClassifier
+      -> LocalToolRegistry
+      -> KnowledgePackRepository
+      -> LocalLanguageModel / LocalVisionModel / LocalImageGenerator
+      -> STT / TTS / Moderation / Integrity verification
 ```
 
-## End-to-end flow
+## Current state
 
-1. The UI captures a `UserInputEnvelope`.
-2. `InputClassifier` derives a local `IntentType`.
-3. `RishOrchestrator` builds an `ExecutionPlan`.
-4. Safety and integrity checks run before model/tool execution.
-5. Optional local RAG enriches the prompt.
-6. Local tools or model adapters run in-process or in isolated workers.
-7. Text, image, and speech outputs are assembled into `AssistantResponse`.
-8. The UI renders the result and optionally plays TTS.
+This is still **scaffolding**, not a full ToolNeuron port. It does not bundle real llama.cpp, Stable Diffusion, OCR/VLM, encrypted storage, or production RAG indexing yet. Instead, it gives you a cleaner starting point for implementing those features in the same offline product shape.
 
-## Current scaffold contents
+## Suggested next steps
 
-- Android app shell with Compose entry point
-- Domain models for inputs, intents, plans, outputs, and policies
-- Core orchestrator and routing stubs
-- Local adapter interfaces for LLM, VLM, STT, TTS, moderation, RAG, and image generation
-- Starter feature ViewModels for chat, voice, vision, and image generation
-- Security and model integrity placeholders
-- README and starter files for future implementation
-
-## Next implementation steps
-
-1. Connect actual on-device engines:
-   - STT engine
-   - TTS engine
-   - llama.cpp binding
-   - VLM / OCR binding
-   - Stable Diffusion backend
-2. Replace in-memory knowledge provider with indexed local packs.
-3. Move heavy execution into foreground services / workers where needed.
-4. Add persistence for conversations, downloads, and imported model packs.
-5. Add instrumentation tests and benchmark profiles for low-end devices.
-
-## Build notes
-
-This repository intentionally contains **scaffolding and Kotlin stubs**, not production-ready model integrations. You can use it as the foundation for implementing the fully offline Rish architecture described in the product brief.
+1. Replace `StubLanguageModel` with a real GGUF-backed local LLM adapter.
+2. Replace the in-memory knowledge store with indexed document ingestion.
+3. Implement actual file, note, and system plugins behind the registry.
+4. Persist chats, notes, and model metadata locally.
+5. Add instrumentation tests for routing, plugin execution, and Compose flows.

@@ -79,18 +79,18 @@ fun RishApp(container: AppContainer) {
         var secureMode by remember { mutableStateOf(true) }
         val quickPrompts = remember {
             listOf(
-                "Summarize my notes offline",
-                "Plan my day with no internet",
+                "Summarize my notes with local knowledge packs",
+                "What offline plugins do you expose?",
                 "Define molecules from local packs",
-                "Run a quick calculator task",
+                "Show local date and time tools",
             )
         }
         val offlineFeatures = remember {
             listOf(
-                OfflineFeature("Offline direct chat", "Fast local-first replies that keep conversations on device."),
-                OfflineFeature("Knowledge packs", "Answer questions from bundled local references and saved notes."),
+                OfflineFeature("Plugin registry", "Expose ToolNeuron-style offline plugins for calculator, notes, files, time, system info, and dev utilities."),
+                OfflineFeature("Knowledge packs", "Ground answers in bundled local snippets and future RAG imports."),
                 OfflineFeature("Voice ready", "Queue speech playback without relying on cloud services."),
-                OfflineFeature("Private tools", "Use offline calculator and dictionary style helpers instantly."),
+                OfflineFeature("Vision + image stubs", "Keep room for on-device VLM analysis and local image generation flows."),
                 OfflineFeature("Responsive layout", "Panels adapt from phone width to expanded tablet layouts."),
                 OfflineFeature("Advanced settings", "Control secure mode, smart routing, and knowledge usage live."),
             )
@@ -211,20 +211,20 @@ private fun HeroSection() {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "Flasher",
+                text = "Rish // ToolNeuron Adaptation",
                 style = MaterialTheme.typography.displaySmall,
                 fontFamily = FontFamily.Cursive,
                 color = Color(0xFFF2D6FF),
             )
             Text(
-                text = "A polished offline copilot with a purple vibe, direct chat, and private on-device workflows.",
+                text = "A ToolNeuron-inspired offline copilot shell with private chat, local plugins, and multimodal on-device workflows.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatusChip(label = "Offline ready")
-                StatusChip(label = "Direct chat")
-                StatusChip(label = "Private settings")
+                StatusChip(label = "Plugin routing")
+                StatusChip(label = "RAG ready")
             }
         }
     }
@@ -240,7 +240,7 @@ private fun FeatureGrid(features: List<OfflineFeature>) {
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Offline feature suite", style = MaterialTheme.typography.titleLarge)
+            Text("ToolNeuron-inspired feature suite", style = MaterialTheme.typography.titleLarge)
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
