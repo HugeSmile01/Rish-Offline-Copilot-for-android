@@ -13,8 +13,13 @@ import com.rish.offlinecopilot.core.safety.LocalModerationEngine
 import com.rish.offlinecopilot.core.safety.PassThroughModerationEngine
 import com.rish.offlinecopilot.core.security.HashBasedModelIntegrityVerifier
 import com.rish.offlinecopilot.core.tools.CalculatorTool
+import com.rish.offlinecopilot.core.tools.DateTimeTool
 import com.rish.offlinecopilot.core.tools.DefinitionTool
+import com.rish.offlinecopilot.core.tools.DevUtilsTool
+import com.rish.offlinecopilot.core.tools.FileManagerTool
 import com.rish.offlinecopilot.core.tools.LocalToolRegistry
+import com.rish.offlinecopilot.core.tools.NotepadTool
+import com.rish.offlinecopilot.core.tools.SystemInfoTool
 
 class ServiceLocator(context: Context) {
     private val knowledgePackRepository = InMemoryKnowledgePackRepository()
@@ -24,9 +29,14 @@ class ServiceLocator(context: Context) {
         tools = listOf(
             CalculatorTool(),
             DefinitionTool(),
+            FileManagerTool(),
+            NotepadTool(),
+            DateTimeTool(),
+            SystemInfoTool(),
+            DevUtilsTool(),
         ),
     )
-    private val languageModel = StubLanguageModel()
+    private val languageModel = StubLanguageModel(toolRegistry)
     private val visionModel = StubVisionModel()
     private val imageGenerator = StubImageGenerator()
     private val speechToText = NoOpSpeechToTextEngine()

@@ -28,9 +28,9 @@ data class ChatUiState(
 private val defaultWelcomeMessages = listOf(
     ChatMessage(
         id = 1,
-        text = "Welcome to Flasher — your direct offline chat space.",
+        text = "Welcome to the ToolNeuron-inspired offline copilot shell.",
         isUser = false,
-        supportingText = "Private-first chat, local tools, and advanced controls are ready.",
+        supportingText = "Private-first chat, plugin routing, and local knowledge packs are ready.",
     ),
 )
 
@@ -70,7 +70,7 @@ class ChatViewModel(
 
             val assistantMessage = ChatMessage(
                 id = System.currentTimeMillis() + 1,
-                text = response.text ?: "Flasher is ready but did not produce text.",
+                text = response.text ?: "The offline copilot is ready but did not produce text.",
                 isUser = false,
                 supportingText = buildList {
                     if (!response.sources.isNullOrEmpty()) {
