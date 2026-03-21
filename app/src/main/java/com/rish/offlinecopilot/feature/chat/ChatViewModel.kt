@@ -12,23 +12,79 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+data class ChatMessage(
+    val id: Long,
+    val text: String,
+    val isUser: Boolean,
+    val supportingText: String? = null,
+)
+
+data class ChatUiState(
+    val isProcessing: Boolean = false,
+    val messages: List<ChatMessage> = defaultWelcomeMessages,
+    val latestResponse: AssistantResponse? = null,
+)
+
+private val defaultWelcomeMessages = listOf(
+    ChatMessage(
+        id = 1,
+        text = "Welcome to Flasher — your direct offline chat space.",
+        isUser = false,
+        supportingText = "Private-first chat, local tools, and advanced controls are ready.",
+    ),
+)
+
 class ChatViewModel(
     private val orchestrator: RishOrchestrator,
 ) : ViewModel() {
-    private val _response = MutableStateFlow<AssistantResponse?>(null)
-    val response: StateFlow<AssistantResponse?> = _response.asStateFlow()
+    private val _uiState = MutableStateFlow(ChatUiState())
+    val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
 
     fun submitText(prompt: String, speakResponse: Boolean = false) {
+        val trimmedPrompt = prompt.trim()
+        if (trimmedPrompt.isBlank()) return
+
+        val userMessage = ChatMessage(
+            id = System.currentTimeMillis(),
+            text = trimmedPrompt,
+            isUser = true,
+            supportingText = if (speakResponse) "Voice reply enabled" else null,
+        )
+
+        _uiState.value = _uiState.value.copy(
+            isProcessing = true,
+            messages = _uiState.value.messages + userMessage,
+        )
+
         viewModelScope.launch {
-            _response.value = orchestrator.handleInput(
+            val response = orchestrator.handleInput(
                 UserInputEnvelope(
                     type = InputType.TEXT,
-                    text = prompt,
+                    text = trimmedPrompt,
                     requestedOutputs = buildSet {
                         add(OutputMode.TEXT)
                         if (speakResponse) add(OutputMode.VOICE)
                     },
                 ),
+            )
+
+            val assistantMessage = ChatMessage(
+                id = System.currentTimeMillis() + 1,
+                text = response.text ?: "Flasher is ready but did not produce text.",
+                isUser = false,
+                supportingText = buildList {
+                    if (!response.sources.isNullOrEmpty()) {
+                        add("Sources: ${response.sources.joinToString()}")
+                    }
+                    response.imagePath?.let { add("Generated asset: $it") }
+                    response.spokenText?.let { add("Voice response queued offline") }
+                }.joinToString(separator = " • ").ifBlank { null },
+            )
+
+            _uiState.value = _uiState.value.copy(
+                isProcessing = false,
+                latestResponse = response,
+                messages = _uiState.value.messages + assistantMessage,
             )
         }
     }
